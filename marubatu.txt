@@ -1,0 +1,78 @@
+import random
+import json
+from dataclasses import dataclass
+
+@dataclass
+class Question:
+  # 問題文、選択肢、解答、解説を表すクラス
+  question_text: str
+  choice1: str
+  choice2: str
+  choice3: str
+  choice4: str
+  answer: int
+  explanation: str
+
+def read_json(file_path: str = "data.json") -> list:
+  """
+  JSONファイルを読み取り、Questionオブジェクトのリストを返す関数
+  """
+  with open(file_path, "r", encoding="utf-8") as file:
+      data = json.load(file)
+  
+  questions_list = [
+      Question(
+          item["question_text"], 
+          item["choice1"], 
+          item["choice2"], 
+          item["choice3"], 
+          item["choice4"], 
+          int(item["answer"]),  # 解答を整数型に変換
+          item["explanation"]
+      )
+      for item in data # リスト内包による連続処理
+  ]
+  return questions_list
+
+def evaluate_answer(user_answer: int, correct_answer: int) -> bool:
+  """ 解答を判定する関数 """
+  return user_answer == correct_answer
+
+def present_questions(questions_list: list, order: str = "asc"):
+  """
+  問題を出題する関数
+  :param questions_list: 出題する問題のリスト
+  :param order: "asc"（昇順）または "random"（ランダム）で出題順を指定
+  """
+  if order == "random":
+      random.shuffle(questions_list)
+  elif order != "asc":
+      raise ValueError("順序指定が無効です。「asc」または「random」を使用してください。")
+
+  for i, question in enumerate(questions_list, 1):
+      print(f"問題 {i}: {question.question_text}")
+      print(f"1: {question.choice1}")
+      print(f"2: {question.choice2}")
+      print(f"3: {question.choice3}")
+      print(f"4: {question.choice4}")
+      
+      # 入力待ち
+      while True:
+          try:
+              user_answer = int(input("答えを入力してください（1～4の数字）: "))
+              if user_answer < 1 or user_answer > 4:
+                  raise ValueError
+              break
+          except ValueError:
+              print("1～4の数字を入力してください。")
+      
+      # 判定
+      if evaluate_answer(user_answer, question.answer):
+          print("正解です！")
+      else:
+          print(f"不正解です... 正解は {question.answer} 番です。")
+      print(f"解説: {question.explanation}\n")
+
+# 使用例
+questions = read_json("data.json")
+present_questions(questions, order="asc")  # "asc" または "random" を指定可能
